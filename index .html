@@ -1,0 +1,1165 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>圣诞树DIY｜专属节日祝福生成器</title>
+  <style>
+    :root {
+      --red: #b92332;
+      --deep-red: #8f1724;
+      --green: #176b43;
+      --deep-green: #0d442c;
+      --gold: #f4c95d;
+      --cream: #fff8e8;
+      --text: #2b2118;
+      --muted: #7a6a58;
+      --white: #ffffff;
+      --shadow: 0 18px 45px rgba(72, 35, 20, 0.18);
+      --radius: 24px;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "PingFang SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 15% 10%, rgba(244, 201, 93, .28), transparent 28%),
+        radial-gradient(circle at 85% 18%, rgba(185, 35, 50, .18), transparent 25%),
+        linear-gradient(180deg, #f8fbff 0%, #eef8f1 48%, #fff6e4 100%);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .snow {
+      position: fixed;
+      top: -20px;
+      color: rgba(255,255,255,.9);
+      pointer-events: none;
+      animation: fall linear infinite;
+      z-index: 0;
+    }
+    @keyframes fall {
+      to { transform: translateY(110vh) rotate(360deg); }
+    }
+
+    .app {
+      position: relative;
+      z-index: 1;
+      width: min(1080px, 94vw);
+      margin: 0 auto;
+      padding: 34px 0 56px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+      color: var(--deep-green);
+      font-weight: 800;
+      letter-spacing: .04em;
+    }
+    .topbar .badge {
+      background: rgba(255,255,255,.72);
+      border: 1px solid rgba(23,107,67,.16);
+      padding: 8px 13px;
+      border-radius: 999px;
+      font-size: 13px;
+      color: var(--green);
+    }
+
+    .screen { display: none; }
+    .screen.active { display: block; animation: fadeUp .35s ease; }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: 1.05fr .95fr;
+      gap: 34px;
+      align-items: center;
+      background: rgba(255,255,255,.72);
+      border: 1px solid rgba(255,255,255,.9);
+      border-radius: 32px;
+      padding: 42px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
+    }
+
+    .eyebrow {
+      display: inline-block;
+      color: var(--red);
+      background: rgba(185,35,50,.09);
+      border-radius: 999px;
+      padding: 7px 13px;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 16px;
+    }
+    h1 {
+      font-size: clamp(40px, 6vw, 68px);
+      line-height: 1.05;
+      margin: 0 0 18px;
+      color: var(--deep-green);
+      letter-spacing: -.04em;
+    }
+    h1 span { color: var(--red); }
+    .hero p {
+      font-size: 17px;
+      line-height: 1.8;
+      color: var(--muted);
+      margin: 0 0 28px;
+    }
+
+    .btn {
+      border: 0;
+      cursor: pointer;
+      border-radius: 999px;
+      padding: 13px 22px;
+      font-size: 15px;
+      font-weight: 800;
+      transition: transform .18s ease, box-shadow .18s ease, opacity .18s ease;
+    }
+    .btn:hover { transform: translateY(-2px); }
+    .btn:active { transform: translateY(0); }
+    .btn-primary {
+      color: white;
+      background: linear-gradient(135deg, var(--red), var(--deep-red));
+      box-shadow: 0 12px 24px rgba(185,35,50,.28);
+    }
+    .btn-green {
+      color: white;
+      background: linear-gradient(135deg, var(--green), var(--deep-green));
+      box-shadow: 0 12px 24px rgba(23,107,67,.24);
+    }
+    .btn-ghost {
+      color: var(--deep-green);
+      background: rgba(23,107,67,.09);
+      border: 1px solid rgba(23,107,67,.16);
+    }
+    .btn-gold {
+      color: #5b3a00;
+      background: linear-gradient(135deg, #ffe29a, var(--gold));
+      box-shadow: 0 10px 22px rgba(244,201,93,.3);
+    }
+    .btn:disabled {
+      opacity: .48;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+
+    .hero-tree {
+      min-height: 390px;
+      display: grid;
+      place-items: center;
+      border-radius: 28px;
+      background:
+        radial-gradient(circle at 50% 20%, rgba(255,255,255,.9), transparent 34%),
+        linear-gradient(180deg, #dff2e6, #f7ead0);
+      position: relative;
+      overflow: hidden;
+    }
+    .tree-svg { width: min(310px, 82%); filter: drop-shadow(0 18px 18px rgba(13,68,44,.22)); }
+
+    .sample-card {
+      margin-top: 28px;
+      display: grid;
+      grid-template-columns: 220px 1fr;
+      gap: 22px;
+      align-items: center;
+      background: rgba(255,255,255,.82);
+      border: 1px solid rgba(23,107,67,.12);
+      border-radius: 26px;
+      padding: 22px;
+      box-shadow: 0 12px 30px rgba(72,35,20,.09);
+    }
+    .mini-card {
+      aspect-ratio: 4/5;
+      border-radius: 18px;
+      padding: 18px 14px;
+      color: white;
+      background: linear-gradient(160deg, #176b43, #0d442c);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-align: center;
+      box-shadow: inset 0 0 0 2px rgba(244,201,93,.55);
+    }
+    .mini-card .ornament { font-size: 24px; }
+    .mini-card strong { font-size: 16px; line-height: 1.5; }
+    .sample-copy h3 { margin: 0 0 8px; color: var(--deep-green); }
+    .sample-copy p { margin: 0; color: var(--muted); line-height: 1.7; font-size: 14px; }
+
+    .panel {
+      background: rgba(255,255,255,.86);
+      border: 1px solid rgba(255,255,255,.95);
+      border-radius: 30px;
+      padding: 34px;
+      box-shadow: var(--shadow);
+    }
+    .panel-title {
+      font-size: 28px;
+      color: var(--deep-green);
+      margin: 0 0 8px;
+    }
+    .panel-sub {
+      color: var(--muted);
+      margin: 0 0 26px;
+      line-height: 1.7;
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+    .field { display: flex; flex-direction: column; gap: 8px; }
+    .field.full { grid-column: 1 / -1; }
+    label { font-weight: 800; font-size: 14px; color: var(--deep-green); }
+    input, textarea, select {
+      width: 100%;
+      border: 1px solid #d9d0c2;
+      border-radius: 14px;
+      padding: 12px 14px;
+      font: inherit;
+      color: var(--text);
+      background: #fffdf8;
+      outline: none;
+    }
+    input:focus, textarea:focus, select:focus {
+      border-color: var(--green);
+      box-shadow: 0 0 0 4px rgba(23,107,67,.12);
+    }
+    textarea { min-height: 92px; resize: vertical; }
+    .hint { font-size: 12px; color: var(--muted); }
+    .form-actions {
+      display: flex;
+      justify-content: space-between;
+      gap: 14px;
+      margin-top: 26px;
+      flex-wrap: wrap;
+    }
+
+    .result-layout {
+      display: grid;
+      grid-template-columns: minmax(320px, 430px) 1fr;
+      gap: 28px;
+      align-items: start;
+    }
+    .card-stage {
+      position: sticky;
+      top: 18px;
+    }
+    .greeting-card {
+      width: 100%;
+      min-height: 560px;
+      border-radius: 28px;
+      padding: 30px 26px;
+      color: white;
+      position: relative;
+      overflow: hidden;
+      box-shadow: inset 0 0 0 2px rgba(244,201,93,.65), 0 20px 45px rgba(50,30,15,.2);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .greeting-card.theme-green { background: linear-gradient(160deg, #176b43, #092f20); }
+    .greeting-card.theme-red { background: linear-gradient(160deg, #c5303f, #7f1520); }
+    .greeting-card.theme-night { background: linear-gradient(160deg, #20365f, #0d1730); }
+    .greeting-card.theme-cream { color: #4a2b16; background: linear-gradient(160deg, #fff8e8, #f2d8a7); }
+    .greeting-card::before {
+      content: "✦";
+      position: absolute;
+      top: 22px;
+      right: 26px;
+      color: var(--gold);
+      font-size: 24px;
+    }
+    .card-tree {
+      width: 130px;
+      margin: 0 auto 8px;
+      display: block;
+    }
+
+    .tree-wrap {
+      position: relative;
+      width: min(300px, 78%);
+      margin: 0 auto;
+      user-select: none;
+      touch-action: none;
+    }
+    .tree-wrap svg { width: 100%; height: auto; display: block; }
+    .ornament-ball { cursor: grab; }
+    .ornament-ball:hover { filter: brightness(1.12); }
+    .ornament-ball.dragging { cursor: grabbing; opacity: .92; }
+    .tree-star { cursor: grab; }
+    .tree-star:active { cursor: grabbing; }
+    .light { animation: twinkle 1.25s ease-in-out infinite; }
+    .light:nth-child(even) { animation-delay: .45s; }
+    @keyframes twinkle {
+      0%, 100% { opacity: .45; filter: drop-shadow(0 0 2px currentColor); }
+      50% { opacity: 1; filter: drop-shadow(0 0 9px currentColor); }
+    }
+    .tree-tools {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 4px 0 10px;
+    }
+    .tree-tools .btn { padding: 8px 12px; font-size: 13px; }
+    .tree-tip {
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      margin: 0 0 10px;
+    }
+    .greeting-card .tree-wrap { width: 150px; margin-bottom: 2px; }
+    .greeting-card .tree-tip { color: rgba(255,255,255,.72); }
+    .greeting-card.theme-cream .tree-tip { color: #7a5a32; }
+
+    .card-title {
+      text-align: center;
+      font-size: 24px;
+      font-weight: 900;
+      margin: 0 0 18px;
+      color: var(--gold);
+    }
+    .card-text {
+      font-size: 18px;
+      line-height: 2;
+      white-space: pre-wrap;
+      text-align: left;
+      flex: 1;
+    }
+    .card-sign {
+      text-align: right;
+      font-weight: 800;
+      margin-top: 22px;
+      color: var(--gold);
+    }
+    .card-footer {
+      text-align: center;
+      font-size: 12px;
+      opacity: .72;
+      margin-top: 16px;
+      letter-spacing: .12em;
+    }
+
+    .controls { display: flex; flex-direction: column; gap: 22px; }
+    .control-block {
+      background: #fffdf8;
+      border: 1px solid #eadfce;
+      border-radius: 22px;
+      padding: 20px;
+    }
+    .control-block h3 {
+      margin: 0 0 14px;
+      font-size: 16px;
+      color: var(--deep-green);
+    }
+    .chip-row { display: flex; flex-wrap: wrap; gap: 10px; }
+    .chip {
+      border: 1px solid #d9d0c2;
+      background: white;
+      color: var(--text);
+      border-radius: 999px;
+      padding: 9px 14px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 14px;
+    }
+    .chip.active {
+      background: var(--deep-green);
+      color: white;
+      border-color: var(--deep-green);
+    }
+    .chip.color-red.active { background: var(--red); border-color: var(--red); }
+    .chip.color-night.active { background: #20365f; border-color: #20365f; }
+    .chip.color-cream.active { color: #4a2b16; background: #f2d8a7; border-color: #d6b56f; }
+
+    .edit-area {
+      width: 100%;
+      min-height: 150px;
+      border-radius: 16px;
+      border: 1px solid #d9d0c2;
+      padding: 14px;
+      font: inherit;
+      line-height: 1.7;
+      resize: vertical;
+      background: white;
+    }
+    .action-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    .action-grid .btn { width: 100%; padding: 12px 10px; font-size: 14px; }
+    .status {
+      min-height: 24px;
+      color: var(--green);
+      font-size: 14px;
+      font-weight: 700;
+      margin-top: 12px;
+    }
+    .back-row { margin-bottom: 18px; }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 30px;
+      transform: translateX(-50%) translateY(20px);
+      background: rgba(13,68,44,.94);
+      color: white;
+      padding: 12px 18px;
+      border-radius: 999px;
+      opacity: 0;
+      pointer-events: none;
+      transition: .25s ease;
+      z-index: 99;
+      font-weight: 700;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    @media (max-width: 860px) {
+      .hero, .result-layout, .sample-card { grid-template-columns: 1fr; }
+      .hero { padding: 28px 22px; }
+      .hero-tree { min-height: 300px; }
+      .form-grid { grid-template-columns: 1fr; }
+      .panel { padding: 24px 18px; }
+      .action-grid { grid-template-columns: 1fr; }
+      .card-stage { position: static; }
+      .greeting-card { min-height: 500px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <div>🎄 圣诞树DIY</div>
+      <div class="badge">节日祝福 Demo</div>
+    </div>
+
+    <!-- 首页 -->
+    <section id="home" class="screen active">
+      <div class="hero">
+        <div>
+          <div class="eyebrow">把祝福做成一张有仪式感的卡片</div>
+          <h1>圣诞树<span>DIY</span><br/>专属节日祝福</h1>
+          <p>填写祝福对象、关键词和风格，生成个性化祝福语，选择圣诞树样式与卡片配色，预览后复制文案、保存图片或分享给亲朋好友。</p>
+          <button class="btn btn-primary" onclick="goStep('form')">开始制作祝福 →</button>
+        </div>
+        <div class="hero-tree">
+          <div class="tree-tools">
+            <button class="btn btn-ghost" onclick="toggleLights('hero')">✨ 开关彩灯</button>
+            <button class="btn btn-ghost" onclick="resetTree('hero')">↺ 重置装饰</button>
+          </div>
+          <p class="tree-tip">拖动彩球摆放位置，点击彩球换色；也可拖动星星</p>
+          <div class="tree-wrap" id="heroTreeWrap"></div>
+        </div>
+      </div>
+
+      <div class="sample-card">
+        <div class="mini-card">
+          <div class="ornament">✨🎄✨</div>
+          <strong>亲爱的小林，愿这个冬天有温暖相伴，有惊喜常伴。祝你健康、快乐，平安喜乐，万事顺意。</strong>
+          <div>—— 阿星</div>
+        </div>
+        <div class="sample-copy">
+          <h3>示例祝福卡片</h3>
+          <p>这是第一版核心流程的视觉样例。用户可以替换称呼、关键词、风格和署名，并在结果页编辑文案、切换样式、保存或分享。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 信息填写 -->
+    <section id="form" class="screen">
+      <div class="panel">
+        <button class="btn btn-ghost back-row" onclick="goStep('home')">← 返回首页</button>
+        <h2 class="panel-title">填写祝福信息</h2>
+        <p class="panel-sub">第一版先通过本地模板生成文案，用于验证“输入信息—生成祝福—预览分享”的核心路径。</p>
+
+        <div class="form-grid">
+          <div class="field">
+            <label for="receiver">祝福对象称呼 *</label>
+            <input id="receiver" placeholder="例如：小林、妈妈、阿哲" />
+          </div>
+          <div class="field">
+            <label for="sender">你的称呼 *</label>
+            <input id="sender" placeholder="例如：阿星" />
+          </div>
+          <div class="field full">
+            <label for="keywords">想表达的关键词 *</label>
+            <input id="keywords" placeholder="例如：健康、快乐、顺利、暴富" />
+            <div class="hint">多个关键词可用顿号或逗号分隔。</div>
+          </div>
+          <div class="field full">
+            <label for="style">祝福风格 *</label>
+            <select id="style">
+              <option value="warm">温馨风格</option>
+              <option value="funny">搞笑风格</option>
+              <option value="formal">正式风格</option>
+              <option value="short">简短风格</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button class="btn btn-ghost" onclick="goStep('home')">取消</button>
+          <button class="btn btn-primary" onclick="generateBlessing()">生成祝福 ✨</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 结果页 -->
+    <section id="result" class="screen">
+      <div class="panel">
+        <button class="btn btn-ghost back-row" onclick="goStep('form')">← 返回修改信息</button>
+        <h2 class="panel-title">预览并调整你的祝福卡片</h2>
+        <p class="panel-sub">可以换一句、直接编辑文案、切换风格和卡片样式，完成后复制文案、保存图片或分享。</p>
+
+        <div class="result-layout">
+          <div class="card-stage">
+            <div id="greetingCard" class="greeting-card theme-green">
+              <div class="tree-tools">
+                <button class="btn btn-gold" onclick="toggleLights('card')">✨ 彩灯</button>
+                <button class="btn btn-ghost" onclick="resetTree('card')">↺ 重置</button>
+              </div>
+              <p class="tree-tip">拖动彩球摆放位置，点击彩球换色；也可拖动星星</p>
+              <div class="tree-wrap" id="cardTreeWrap"></div>
+              <div class="card-title">圣诞快乐</div>
+              <div id="cardText" class="card-text"></div>
+              <div id="cardSign" class="card-sign"></div>
+              <div class="card-footer">圣诞树 DIY · 专属祝福</div>
+            </div>
+          </div>
+
+          <div class="controls">
+            <div class="control-block">
+              <h3>祝福风格</h3>
+              <div class="chip-row" id="styleChips">
+                <button class="chip active" data-style="warm" onclick="setStyle('warm')">温馨</button>
+                <button class="chip" data-style="funny" onclick="setStyle('funny')">搞笑</button>
+                <button class="chip" data-style="formal" onclick="setStyle('formal')">正式</button>
+                <button class="chip" data-style="short" onclick="setStyle('short')">简短</button>
+              </div>
+            </div>
+
+            <div class="control-block">
+              <h3>圣诞树样式</h3>
+              <div class="chip-row">
+                <button class="chip color-green active" data-theme="theme-green" onclick="setTheme('theme-green')">森林绿</button>
+                <button class="chip color-red" data-theme="theme-red" onclick="setTheme('theme-red')">圣诞红</button>
+                <button class="chip color-night" data-theme="theme-night" onclick="setTheme('theme-night')">星空蓝</button>
+                <button class="chip color-cream" data-theme="theme-cream" onclick="setTheme('theme-cream')">奶油金</button>
+              </div>
+            </div>
+
+            <div class="control-block">
+              <h3>文案编辑</h3>
+              <textarea id="editText" class="edit-area"></textarea>
+              <div class="form-actions" style="margin-top:12px;">
+                <button class="btn btn-ghost" onclick="regenerate()">换一句</button>
+                <button class="btn btn-green" onclick="syncEditedText()">保存修改</button>
+              </div>
+            </div>
+
+            <div class="control-block">
+              <h3>分享与导出</h3>
+              <div class="action-grid">
+                <button class="btn btn-primary" onclick="copyText()">复制文案</button>
+                <button class="btn btn-gold" onclick="saveImage()">保存图片</button>
+                <button class="btn btn-green" onclick="shareCard()">分享链接</button>
+              </div>
+              <div id="status" class="status"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const state = {
+      receiver: "",
+      sender: "",
+      keywords: "",
+      style: "warm",
+      theme: "theme-green",
+      variants: {
+        warm: [
+          "亲爱的【对方称呼】，愿这个冬天有温暖相伴，有惊喜常伴。祝你【关键词】，平安喜乐，万事顺意。——【你的称呼】",
+          "亲爱的【对方称呼】，圣诞快乐！愿星光落在你的窗前，也愿所有美好都如约而至。祝你【关键词】，岁岁温暖。——【你的称呼】"
+        ],
+        funny: [
+          "【对方称呼】，圣诞快乐！愿你工资涨、烦恼少，奶茶不断、快乐不倒。新的一年继续闪闪发光！——【你的称呼】",
+          "【对方称呼】，圣诞快乐！愿好运像圣诞树一样层层叠叠，烦恼像雪花一样一落地就消失。——【你的称呼】"
+        ],
+        formal: [
+          "致【对方称呼】：感谢一路以来的支持与陪伴。愿新岁顺遂，【关键词】，所有努力都有回响。——【你的称呼】",
+          "致【对方称呼】：感谢一直以来的信任与同行。值此圣诞，愿你【关键词】，前程明朗，万事从容。——【你的称呼】"
+        ],
+        short: [
+          "【对方称呼】，圣诞快乐！愿你【关键词】，日日有小欢喜。——【你的称呼】",
+          "【对方称呼】，圣诞快乐！愿【关键词】常伴，每一天都有小惊喜。——【你的称呼】"
+        ]
+      },
+      variantIndex: 0,
+      tree: {
+        lightsOn: true,
+        star: { x: 120, y: 25 },
+        balls: [
+          { x: 92, y: 105, color: "#d93646" },
+          { x: 145, y: 112, color: "#f4c95d" },
+          { x: 111, y: 158, color: "#ffffff" },
+          { x: 158, y: 170, color: "#d93646" },
+          { x: 82, y: 205, color: "#f4c95d" },
+          { x: 132, y: 214, color: "#ffffff" },
+          { x: 170, y: 218, color: "#d93646" },
+          { x: 121, y: 235, color: "#62d6ff" }
+        ]
+      }
+    };
+
+
+    const ornamentPalette = ["#d93646", "#f4c95d", "#ffffff", "#62d6ff", "#7bd88f", "#c77dff"];
+
+    function treeFoliageColor() {
+      if (state.theme === "theme-red") return "#9f2430";
+      if (state.theme === "theme-night") return "#2f5f9e";
+      if (state.theme === "theme-cream") return "#3f7d4b";
+      return "#176b43";
+    }
+
+    function starPath(cx, cy, r = 14) {
+      const points = [];
+      for (let i = 0; i < 10; i++) {
+        const angle = -Math.PI / 2 + i * Math.PI / 5;
+        const radius = i % 2 === 0 ? r : r * 0.45;
+        points.push(`${cx + Math.cos(angle) * radius},${cy + Math.sin(angle) * radius}`);
+      }
+      return points.join(" ");
+    }
+
+    function renderTree(scope) {
+      const wrapId = scope === "hero" ? "heroTreeWrap" : "cardTreeWrap";
+      const wrap = document.getElementById(wrapId);
+      if (!wrap) return;
+      const t = state.tree;
+      const foliage = treeFoliageColor();
+      const balls = t.balls.map((b, i) => `
+        <g class="ornament-ball" data-scope="${scope}" data-index="${i}" tabindex="0" role="button" aria-label="装饰球，点击换色">
+          <circle cx="${b.x}" cy="${b.y}" r="10" fill="${b.color}" stroke="rgba(255,255,255,.75)" stroke-width="2"/>
+          <circle cx="${b.x - 3}" cy="${b.y - 4}" r="3" fill="rgba(255,255,255,.72)"/>
+        </g>`).join("");
+      const lights = [
+        [104, 92], [137, 132], [96, 176], [151, 202], [116, 224]
+      ].map(([x,y], i) => `
+        <circle class="light" cx="${x}" cy="${y}" r="4" fill="${i % 2 ? "#fff3a3" : "#ff6b7a"}" color="${i % 2 ? "#fff3a3" : "#ff6b7a"}" style="animation-delay:${i * .18}s"/>`).join("");
+      wrap.innerHTML = `
+        <svg viewBox="0 0 240 300" xmlns="http://www.w3.org/2000/svg" aria-label="可交互圣诞树">
+          <defs>
+            <linearGradient id="treeGradient-${scope}" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="${foliage}" stop-opacity="1"/>
+              <stop offset="1" stop-color="#07351f" stop-opacity=".92"/>
+            </linearGradient>
+          </defs>
+          <rect x="108" y="248" width="24" height="34" rx="5" fill="#7a4a22"/>
+          <path d="M120 42 L174 112 H153 L190 168 H164 L205 232 H35 L76 168 H50 L87 112 H66 Z"
+                fill="url(#treeGradient-${scope})"/>
+          <path d="M120 42 L174 112 H153 L190 168 H164 L205 232 H35 L76 168 H50 L87 112 H66 Z"
+                fill="none" stroke="rgba(255,255,255,.18)" stroke-width="2"/>
+          ${t.lightsOn ? lights : ""}
+          <g class="tree-deco">${balls}</g>
+          <g class="tree-star" data-scope="${scope}" tabindex="0" role="button" aria-label="可拖动星星">
+            <polygon points="${starPath(t.star.x, t.star.y)}" fill="#f4c95d" stroke="#fff3b0" stroke-width="2"/>
+          </g>
+        </svg>`;
+      bindTreeEvents(scope, wrap);
+    }
+
+    function svgPoint(event, svg) {
+      const rect = svg.getBoundingClientRect();
+      const clientX = event.touches ? event.touches[0].clientX : event.clientX;
+      const clientY = event.touches ? event.touches[0].clientY : event.clientY;
+      return {
+        x: Math.max(35, Math.min(205, (clientX - rect.left) / rect.width * 240)),
+        y: Math.max(12, Math.min(245, (clientY - rect.top) / rect.height * 300))
+      };
+    }
+
+    function bindDraggable(target, svg, onMove) {
+      let dragging = false;
+      let moved = false;
+      let rafId = 0;
+      let pendingPoint = null;
+      let startPoint = null;
+      const moveThreshold = 5;
+
+      const flush = () => {
+        rafId = 0;
+        if (!pendingPoint || !dragging) return;
+        onMove(Math.round(pendingPoint.x), Math.round(pendingPoint.y));
+        pendingPoint = null;
+      };
+
+      const markMoved = point => {
+        if (startPoint && Math.hypot(point.x - startPoint.x, point.y - startPoint.y) > moveThreshold) {
+          moved = true;
+        }
+      };
+
+      const move = event => {
+        if (!dragging) return;
+        const point = svgPoint(event, svg);
+        pendingPoint = point;
+        markMoved(point);
+        event.preventDefault();
+        if (!rafId) rafId = requestAnimationFrame(flush);
+      };
+
+      const start = event => {
+        dragging = true;
+        moved = false;
+        startPoint = svgPoint(event, svg);
+        pendingPoint = startPoint;
+        target.classList.add("dragging");
+        event.preventDefault();
+        document.addEventListener("mousemove", move);
+        document.addEventListener("mouseup", stop);
+        document.addEventListener("touchmove", move, { passive: false });
+        document.addEventListener("touchend", stop);
+      };
+      const stop = () => {
+        dragging = false;
+        if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
+        pendingPoint = null;
+        startPoint = null;
+        target.classList.remove("dragging");
+        document.removeEventListener("mousemove", move);
+        document.removeEventListener("mouseup", stop);
+        document.removeEventListener("touchmove", move);
+        document.removeEventListener("touchend", stop);
+      };
+      target.addEventListener("mousedown", start);
+      target.addEventListener("touchstart", start, { passive: false });
+      return () => moved;
+    }
+
+    function refreshBallVisual(ball, index) {
+      const b = state.tree.balls[index];
+      const circles = ball.querySelectorAll("circle");
+      if (circles[0]) {
+        circles[0].setAttribute("cx", b.x);
+        circles[0].setAttribute("cy", b.y);
+        circles[0].setAttribute("fill", b.color);
+      }
+      if (circles[1]) {
+        circles[1].setAttribute("cx", b.x - 3);
+        circles[1].setAttribute("cy", b.y - 4);
+      }
+    }
+
+    function bindTreeEvents(scope, wrap) {
+      wrap.querySelectorAll(".ornament-ball").forEach(ball => {
+        const index = Number(ball.dataset.index);
+        const svg = wrap.querySelector("svg");
+        let movedDuringDrag = () => false;
+
+        const changeColor = () => {
+          const current = state.tree.balls[index].color;
+          const next = ornamentPalette[(ornamentPalette.indexOf(current) + 1) % ornamentPalette.length];
+          state.tree.balls[index].color = next;
+          refreshBallVisual(ball, index);
+          showToast("装饰球颜色已更换");
+        };
+
+        movedDuringDrag = bindDraggable(ball, svg, (x, y) => {
+          state.tree.balls[index].x = x;
+          state.tree.balls[index].y = y;
+          refreshBallVisual(ball, index);
+        });
+
+        const handleTap = event => {
+          if (!movedDuringDrag()) changeColor();
+        };
+        ball.addEventListener("click", handleTap);
+        ball.addEventListener("touchend", event => {
+          if (!movedDuringDrag()) {
+            event.preventDefault();
+            changeColor();
+          }
+        });
+        ball.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); changeColor(); } });
+      });
+
+      const star = wrap.querySelector(".tree-star");
+      const svg = wrap.querySelector("svg");
+      bindDraggable(star, svg, (x, y) => {
+        state.tree.star = { x, y };
+        star.querySelector("polygon").setAttribute("points", starPath(x, y));
+      });
+    }
+
+    function toggleLights(scope) {
+      state.tree.lightsOn = !state.tree.lightsOn;
+      renderTree(scope);
+      showToast(state.tree.lightsOn ? "彩灯已开启" : "彩灯已关闭");
+    }
+
+    function resetTree(scope) {
+      state.tree.lightsOn = true;
+      state.tree.star = { x: 120, y: 25 };
+      state.tree.balls = [
+        { x: 92, y: 105, color: "#d93646" },
+        { x: 145, y: 112, color: "#f4c95d" },
+        { x: 111, y: 158, color: "#ffffff" },
+        { x: 158, y: 170, color: "#d93646" },
+        { x: 82, y: 205, color: "#f4c95d" },
+        { x: 132, y: 214, color: "#ffffff" },
+        { x: 170, y: 218, color: "#d93646" },
+        { x: 121, y: 235, color: "#62d6ff" }
+      ];
+      renderTree(scope);
+      showToast("圣诞树装饰已重置");
+    }
+
+    function goStep(id) {
+      document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function fillTemplate(template) {
+      return template
+        .replaceAll("【对方称呼】", state.receiver)
+        .replaceAll("【关键词】", state.keywords)
+        .replaceAll("【你的称呼】", state.sender);
+    }
+
+    function generateBlessing() {
+      const receiver = document.getElementById("receiver").value.trim();
+      const sender = document.getElementById("sender").value.trim();
+      const keywords = document.getElementById("keywords").value.trim();
+      const style = document.getElementById("style").value;
+
+      if (!receiver) return showToast("请填写祝福对象称呼");
+      if (!sender) return showToast("请填写你的称呼");
+      if (!keywords) return showToast("请填写想表达的关键词");
+
+      state.receiver = receiver;
+      state.sender = sender;
+      state.keywords = keywords;
+      state.style = style;
+      state.variantIndex = 0;
+
+      updateStyleChips();
+      renderText();
+      renderTree("card");
+      goStep("result");
+    }
+
+    function renderText() {
+      const template = state.variants[state.style][state.variantIndex % state.variants[state.style].length];
+      const text = fillTemplate(template);
+      document.getElementById("cardText").textContent = text;
+      document.getElementById("cardSign").textContent = "—— " + state.sender;
+      document.getElementById("editText").value = text;
+    }
+
+    function regenerate() {
+      state.variantIndex += 1;
+      renderText();
+      showToast("已更换一句祝福语");
+    }
+
+    function syncEditedText() {
+      const edited = document.getElementById("editText").value.trim();
+      if (!edited) return showToast("文案不能为空");
+      document.getElementById("cardText").textContent = edited;
+      showToast("修改已保存");
+    }
+
+    function setStyle(style) {
+      state.style = style;
+      state.variantIndex = 0;
+      updateStyleChips();
+      renderText();
+    }
+
+    function updateStyleChips() {
+      document.querySelectorAll("#styleChips .chip").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.style === state.style);
+      });
+    }
+
+    function setTheme(theme) {
+      state.theme = theme;
+      const card = document.getElementById("greetingCard");
+      card.classList.remove("theme-green", "theme-red", "theme-night", "theme-cream");
+      card.classList.add(theme);
+      document.querySelectorAll("[data-theme]").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.theme === theme);
+      });
+      renderTree("card");
+    }
+
+    async function copyText() {
+      const text = document.getElementById("cardText").textContent + "\n" + document.getElementById("cardSign").textContent;
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast("祝福语已复制");
+      } catch (e) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        ta.remove();
+        showToast("祝福语已复制");
+      }
+    }
+
+    async function saveImage() {
+      showStatus("正在生成图片...");
+      try {
+        const canvas = drawGreetingCanvas();
+        const link = document.createElement("a");
+        link.download = "圣诞树DIY祝福卡片.png";
+        link.href = canvas.toDataURL("image/png");
+        link.click();
+        showStatus("图片已生成并开始下载");
+        showToast("卡片图片已保存");
+      } catch (error) {
+        console.error(error);
+        showStatus("图片生成失败，可先截图保存或复制文案");
+      }
+    }
+
+    function drawRoundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    function drawStar(ctx, cx, cy, r) {
+      ctx.beginPath();
+      for (let i = 0; i < 10; i++) {
+        const angle = -Math.PI / 2 + i * Math.PI / 5;
+        const radius = i % 2 === 0 ? r : r * 0.45;
+        const x = cx + Math.cos(angle) * radius;
+        const y = cy + Math.sin(angle) * radius;
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    function wrapCanvasText(ctx, text, maxWidth) {
+      const paragraphs = String(text).split("\n");
+      const lines = [];
+      paragraphs.forEach(paragraph => {
+        let line = "";
+        for (const char of paragraph) {
+          const test = line + char;
+          if (ctx.measureText(test).width > maxWidth && line) {
+            lines.push(line);
+            line = char;
+          } else {
+            line = test;
+          }
+        }
+        lines.push(line);
+      });
+      return lines;
+    }
+
+    function drawGreetingCanvas() {
+      const width = 720;
+      const height = 980;
+      const canvas = document.createElement("canvas");
+      canvas.width = width * 2;
+      canvas.height = height * 2;
+      const ctx = canvas.getContext("2d");
+      ctx.scale(2, 2);
+
+      const themes = {
+        "theme-green": ["#176b43", "#092f20"],
+        "theme-red": ["#c5303f", "#7f1520"],
+        "theme-night": ["#20365f", "#0d1730"],
+        "theme-cream": ["#fff8e8", "#f2d8a7"]
+      };
+      const colors = themes[state.theme] || themes["theme-green"];
+      const isCream = state.theme === "theme-cream";
+      const textColor = isCream ? "#4a2b16" : "#ffffff";
+      const gold = isCream ? "#9a6a18" : "#f4c95d";
+
+      const bg = ctx.createLinearGradient(0, 0, width, height);
+      bg.addColorStop(0, colors[0]);
+      bg.addColorStop(1, colors[1]);
+      drawRoundRect(ctx, 0, 0, width, height, 34);
+      ctx.fillStyle = bg;
+      ctx.fill();
+
+      ctx.strokeStyle = "rgba(244,201,93,.72)";
+      ctx.lineWidth = 3;
+      drawRoundRect(ctx, 18, 18, width - 36, height - 36, 28);
+      ctx.stroke();
+
+      // 雪花点缀
+      ctx.fillStyle = isCream ? "rgba(154,106,24,.22)" : "rgba(255,255,255,.22)";
+      for (let i = 0; i < 26; i++) {
+        const x = 45 + (i * 97) % (width - 90);
+        const y = 45 + (i * 61) % (height - 90);
+        ctx.beginPath();
+        ctx.arc(x, y, i % 3 === 0 ? 2.5 : 1.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // 圣诞树：SVG 视口中心为 120，导出时按 120 对齐画布中线，避免树冠整体偏左
+      const treeX = width / 2;
+      const treeY = 72;
+      const scale = 0.72;
+      ctx.save();
+      ctx.translate(treeX, treeY);
+      ctx.scale(scale, scale);
+      ctx.translate(-120, 0);
+      ctx.fillStyle = "#7a4a22";
+      ctx.fillRect(108, 248, 24, 34);
+      const leaf = ctx.createLinearGradient(0, 42, 0, 232);
+      leaf.addColorStop(0, treeFoliageColor());
+      leaf.addColorStop(1, "#07351f");
+      ctx.fillStyle = leaf;
+      ctx.beginPath();
+      ctx.moveTo(120, 42);
+      ctx.lineTo(174, 112);
+      ctx.lineTo(153, 112);
+      ctx.lineTo(190, 168);
+      ctx.lineTo(164, 168);
+      ctx.lineTo(205, 232);
+      ctx.lineTo(35, 232);
+      ctx.lineTo(76, 168);
+      ctx.lineTo(50, 168);
+      ctx.lineTo(87, 112);
+      ctx.lineTo(66, 112);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = "rgba(255,255,255,.18)";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      if (state.tree.lightsOn) {
+        [[104,92],[137,132],[96,176],[151,202],[116,224]].forEach(([x,y], i) => {
+          ctx.fillStyle = i % 2 ? "#fff3a3" : "#ff6b7a";
+          ctx.beginPath();
+          ctx.arc(x, y, 4, 0, Math.PI * 2);
+          ctx.fill();
+        });
+      }
+
+      state.tree.balls.forEach(b => {
+        ctx.fillStyle = b.color;
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, 10, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "rgba(255,255,255,.75)";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.fillStyle = "rgba(255,255,255,.72)";
+        ctx.beginPath();
+        ctx.arc(b.x - 3, b.y - 4, 3, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      ctx.fillStyle = "#f4c95d";
+      ctx.strokeStyle = "#fff3b0";
+      ctx.lineWidth = 2;
+      drawStar(ctx, state.tree.star.x, state.tree.star.y, 14);
+      ctx.restore();
+
+      // 文案
+      ctx.textAlign = "center";
+      ctx.fillStyle = gold;
+      ctx.font = "900 38px 'PingFang SC','Microsoft YaHei',sans-serif";
+      ctx.fillText("圣诞快乐", width / 2, 340);
+
+      ctx.textAlign = "left";
+      ctx.fillStyle = textColor;
+      ctx.font = "500 28px 'PingFang SC','Microsoft YaHei',sans-serif";
+      ctx.textBaseline = "top";
+      const lines = wrapCanvasText(ctx, document.getElementById("cardText").textContent, width - 110);
+      const lineHeight = 46;
+      const startY = 392;
+      lines.forEach((line, i) => ctx.fillText(line, 55, startY + i * lineHeight));
+
+      ctx.textAlign = "right";
+      ctx.fillStyle = gold;
+      ctx.font = "800 25px 'PingFang SC','Microsoft YaHei',sans-serif";
+      ctx.fillText(document.getElementById("cardSign").textContent, width - 55, 820);
+
+      ctx.textAlign = "center";
+      ctx.fillStyle = isCream ? "rgba(74,43,22,.55)" : "rgba(255,255,255,.68)";
+      ctx.font = "600 17px 'PingFang SC','Microsoft YaHei',sans-serif";
+      ctx.fillText("圣诞树 DIY · 专属祝福", width / 2, 918);
+
+      return canvas;
+    }
+
+    async function shareCard() {
+      const url = window.location.href;
+      try {
+        if (navigator.share) {
+          await navigator.share({
+            title: "圣诞树DIY专属祝福",
+            text: document.getElementById("cardText").textContent,
+            url
+          });
+        } else {
+          await navigator.clipboard.writeText(url);
+          showToast("页面链接已复制");
+        }
+      } catch (e) {
+        showToast("分享已取消");
+      }
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById("toast");
+      toast.textContent = message;
+      toast.classList.add("show");
+      clearTimeout(window.toastTimer);
+      window.toastTimer = setTimeout(() => toast.classList.remove("show"), 2200);
+    }
+
+    function showStatus(message) {
+      document.getElementById("status").textContent = message;
+    }
+
+    renderTree("hero");
+    renderTree("card");
+
+    // 生成雪花
+    for (let i = 0; i < 28; i++) {
+      const snow = document.createElement("div");
+      snow.className = "snow";
+      snow.textContent = i % 3 === 0 ? "❄" : "•";
+      snow.style.left = Math.random() * 100 + "vw";
+      snow.style.fontSize = 10 + Math.random() * 16 + "px";
+      snow.style.animationDuration = 7 + Math.random() * 10 + "s";
+      snow.style.animationDelay = -Math.random() * 12 + "s";
+      document.body.appendChild(snow);
+    }
+  </script>
+</body>
+</html>
